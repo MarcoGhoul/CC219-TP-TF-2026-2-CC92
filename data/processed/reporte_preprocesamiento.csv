@@ -1,0 +1,5 @@
+regla,tabla_afectada,conteo_antes,conteo_despues,descartados
+Normalización de espacios en títulos,movies.csv,9742,9742,0
+"Validación de rango [0.5, 5.0] y paso 0.5",ratings.csv,100836,100836,0
+Normalización Unicode y unificación de etiquetas,tags.csv,3683,3683,0
+Agregación del corpus por película,tags.csv,3683,1572,0
