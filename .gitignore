@@ -10,11 +10,12 @@ __pycache__/
 .env
 .env.*
 
-# Datos locales: conservar las carpetas y la documentación original
-data/raw/*.csv
-data/raw/*.zip
-data/processed/*.csv
-data/processed/*.parquet
+# Datos locales: se conservan los CSV del dataset original y preparado
+# (requerido por el enunciado en el repositorio).
+# data/raw/*.csv
+# data/raw/*.zip
+# data/processed/*.csv
+# data/processed/*.parquet
 
 # Archivos del sistema operativo
 .DS_Store

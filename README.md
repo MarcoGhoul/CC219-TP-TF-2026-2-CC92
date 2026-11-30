@@ -1,147 +1,93 @@
-# Sistema de clasificación y recomendación de películas con MovieLens
+# Sistema de recomendación de películas con MovieLens
 
-**Trabajo final** del curso **CC219 – Aplicaciones de Data Science**, Universidad Peruana de Ciencias Aplicadas (UPC), ciclo **2026-02**.
+**Trabajo final (Hitos 1 y 2)** del curso **CC219 – Aplicaciones de Data Science**, Universidad Peruana de Ciencias Aplicadas (UPC), ciclo **2026-02**.
 
-## Descripción y objetivo
+Repositorio: https://github.com/MarcoGhoul/CC219-TP-TF-2026-2-CC92
 
-Este proyecto desarrolla un sistema de clasificación y recomendación de películas con **MovieLens**. Carga y prepara datos históricos de valoraciones, películas y etiquetas libres; realiza análisis exploratorio; entrena clasificadores multietiqueta de géneros; y publica resultados reproducibles y explicables.
+## Objetivo
 
-El objetivo es utilizar procesamiento de lenguaje natural (NLP) para identificar géneros a partir de etiquetas y recomendar películas acordes con los intereses del usuario.
+Aplicar técnicas de ciencia de datos sobre MovieLens Latest Small para responder
+tres preguntas: (1) qué géneros se pueden identificar a partir de las etiquetas
+textuales de una película; (2) qué películas tendrán mayor afinidad con un
+usuario a partir de sus valoraciones y del contenido textual que prefiere; y
+(3) si el contenido textual aporta valor frente a líneas base de popularidad y
+filtrado colaborativo.
+
+## Integrantes
+
+- Piero Marcos Contreras Albornoz
+- Enzo Daniel Medina Oropeza
+- Frank Alexander Flores Peralta
 
 ## Datos
 
-Utilizaremos **MovieLens Latest Small**, publicado por GroupLens, de la Universidad de Minnesota. La ficha corresponde a la edición generada el 26 de septiembre de 2018.
+MovieLens Latest Small (GroupLens, Universidad de Minnesota), edición del
+26 de septiembre de 2018: 9 742 películas, 100 836 valoraciones, 610 usuarios
+y 3 683 etiquetas. El componente no estructurado es el texto de `tags.csv`.
 
-| Campo | Valor |
-| --- | --- |
-| Fuente | GroupLens — Universidad de Minnesota. |
-| Dataset | MovieLens Latest Small (`ml-latest-small`). |
-| Archivos originales | `movies.csv`, `ratings.csv`, `tags.csv` y `links.csv`. |
-| Tamaño | 100 836 valoraciones, 9 742 películas, 610 usuarios y 3 683 asignaciones de etiquetas. |
-| Período de las interacciones | Del 29 de marzo de 1996 al 24 de septiembre de 2018. |
-| Formato | Archivos CSV codificados en UTF-8. |
-| Información de películas | Identificador, título y géneros. |
-| Información de usuarios | Identificadores anónimos y sus interacciones con películas. |
-| Valoraciones | Calificaciones de 0,5 a 5 estrellas, con incrementos de 0,5. |
-| Contenido textual | Etiquetas libres de usuarios: palabras o frases breves que describen películas. |
-| Relación entre archivos | `movieId` identifica películas; `userId` relaciona valoraciones y etiquetas por usuario. |
-| Descarga | [MovieLens Latest Datasets](https://grouplens.org/datasets/movielens/latest/). |
+## Metodología
 
-El componente no estructurado del proyecto será el texto de `tags.csv`. MovieLens Latest Small no contiene sinopsis. Durante el EDA identificaremos qué películas tienen etiquetas y delimitaremos el catálogo del recomendador textual a las que dispongan de texto utilizable; reportaremos su cobertura respecto del catálogo completo.
+1. **Carga e inspección** (`01_carga_inspeccion.ipynb`): tipos explícitos, calidad, diccionario de datos.
+2. **EDA** (`02_eda_visualizacion.ipynb`): géneros, valoraciones, actividad, cobertura de etiquetas.
+3. **Preprocesamiento** (`03_preprocesamiento.ipynb`): normalización Unicode, corpus por película, cobertura 15,0 %.
+4. **Clasificación** (`04_modelizacion_clasificacion.ipynb`): TF-IDF + regresión logística, SVM, Naive Bayes y kNN en esquema One-vs-Rest; partición iterativa multietiqueta; calibración de umbral. Resultado: micro-F1 ≈ 0,53, macro-F1 ≈ 0,39.
+5. **Recomendación** (`05_modelizacion_recomendacion.ipynb`): TF-IDF + perfil de usuario + similitud coseno; LSA; prior de popularidad; embeddings semánticos (SentenceTransformer); híbrido CF + géneros; comparación con popularidad y CF item-item; métricas Precision/Recall/NDCG/MAP, cobertura, diversidad y novedad. Resultado: CF item-item es el mejor (P@10 ≈ 0,10).
+6. **Informe** (`generar_informe.py`): genera `TF_Informe_CONTRERAS_MEDINA_FLORES.docx`.
 
-## Herramientas y técnicas
-
-| Herramienta o técnica | Qué haremos |
-| --- | --- |
-| Python | Programar la carga, limpieza y análisis exploratorio de los datos. |
-| pandas y NumPy | Cargar, relacionar y preparar los archivos de MovieLens. |
-| Matplotlib y seaborn | Graficar géneros, valoraciones, actividad de usuarios y disponibilidad de etiquetas. |
-| TF-IDF con scikit-learn | Representar las etiquetas agrupadas por película. |
-| Similitud coseno | Calcular la afinidad entre perfiles de preferencias y películas. |
-| Regresión logística multietiqueta | Clasificar géneros a partir de etiquetas textuales. |
-| Jupyter Notebook | Documentar carga, preparación, EDA y modelización. |
-| Git y GitHub | Organizar el código y registrar los aportes del equipo. |
-
-## Contenido del trabajo final
-
-| Punto obligatorio | Qué desarrollaremos |
-| --- | --- |
-| **1. Descripción del caso de uso** | Explicaremos el problema de descubrir películas acordes con los gustos del usuario, fundamentaremos su relevancia con fuentes y plantearemos las preguntas de clasificación y predicción. |
-| **2. Descripción del dataset** | Documentaremos el origen de MovieLens, sus archivos, variables, tamaño, relaciones, condiciones de uso y contenido textual. |
-| **3. Análisis exploratorio de datos (EDA)** | Cargaremos los archivos, inspeccionaremos faltantes y duplicados, relacionaremos películas con interacciones, normalizaremos las etiquetas y elaboraremos gráficos con su interpretación. |
-| **4. Modelización** | Se entrenan y comparan cuatro clasificadores multietiqueta, se calibra el umbral de decisión y se implementa el perfil textual basado en valoraciones favorables. |
-| **5. Publicación de resultados** | Se presentan métricas globales y por género, tablas comparativas, intervalos de confianza y explicabilidad mediante tokens. |
-
-### Preguntas del proyecto
-
-1. **Clasificación:** ¿Qué géneros podemos identificar en una película a partir de las etiquetas textuales asignadas por los usuarios? Para esta tarea, los géneros serán las etiquetas objetivo, no las variables de entrada.
-2. **Predicción de relevancia:** ¿Qué películas tendrán mayor afinidad con un usuario a partir de sus valoraciones anteriores y del contenido textual de las películas que prefiere?
-3. **Comparación de modelos:** ¿Qué algoritmo ofrece el mejor equilibrio entre micro-F1, macro-F1 y recuperación de géneros minoritarios?
-
-La clasificación utiliza TF-IDF sobre etiquetas normalizadas y una partición multietiqueta iterativa. La predicción considera solo valoraciones históricas disponibles para construir perfiles, excluye películas ya vistas y emplea Precision@K y Recall@K.
-
-## Resultados principales
-
-- El mejor modelo final calibrado es **Naive Bayes multinomial** con umbral 0,10.
-- **Micro-F1:** 0,5133; intervalo bootstrap 95 %: 0,4913–0,5371.
-- **Macro-F1:** 0,4394.
-- Hamming loss: 0,2071.
-- Exactitud de subconjunto: 0,0342.
-- Top-3: precisión 0,5000 y recall 0,5527.
-
-Los géneros frecuentes y discriminativos presentan mejores resultados. Drama, Comedy, Sci-Fi, Animation, Horror y War superan un F1 de 0,50, mientras que los géneros con muy pocos ejemplos siguen siendo difíciles de identificar.
-
-## Conclusiones
-
-La clasificación multietiqueta a partir de etiquetas breves es viable, aunque limitada por la escasa cobertura textual y el desbalance entre géneros. La calibración del umbral mejora la recuperación de clases minoritarias. Como trabajo futuro se recomienda incorporar embeddings o modelos preentrenados, ampliar el texto con metadatos y ejecutar una evaluación temporal completa del recomendador.
-
-## Integrantes y distribución del trabajo
-
-| Sección del informe | Responsable principal | Entregables |
-| --- | --- | --- |
-| **1. Descripción del caso de uso** | **Piero Marcos Contreras Albornoz** | Planteamiento del problema, justificación de su relevancia con fuentes citadas, y redacción de las 2 preguntas de clasificación/predicción. |
-| **2. Descripción del dataset** | **Piero Marcos Contreras Albornoz** | Ficha y diccionario de datos de MovieLens (origen, archivos, variables, tamaño, período, relaciones entre tablas y condiciones de uso). |
-| **3. Análisis Exploratorio de Datos (EDA) y Preparación de Datos** | **Enzo Daniel Medina Oropeza - Frank Alexander Flores Peralta** | Carga e inspección de `movies.csv`, `ratings.csv` y `tags.csv`; tratamiento de faltantes/duplicados; normalización de las etiquetas de texto; gráficos (géneros, valoraciones, cobertura de etiquetas) con su interpretación. |
-| **4. Propuesta de Modelización** | **Piero Marcos Contreras Albornoz** (coordina), con aportes de Frank y Enzo | Descripción de TF-IDF + similitud coseno para recomendar películas y de regresión logística multietiqueta para clasificar géneros; diseño de la separación de datos y métricas previstas (F1, Precision@K, Recall@K), sin entrenar modelos todavía. |
-
-Los tres integrantes revisaremos los resultados del EDA, las preguntas y la propuesta metodológica. Cada integrante documentará su aporte y participará en la revisión del informe y la exposición.
-
-## Cómo clonar el repositorio
-
-Para trabajar en el proyecto, cada integrante debe **clonar** el repositorio (no crear uno nuevo con `git init`) para compartir el mismo historial de cambios:
-
-```bash
-git clone https://github.com/TU-USUARIO/CC219-TP-TF-2026-2-CC92.git
-cd CC219-TP-TF-2026-2-CC92
-```
-
-Luego instala las dependencias del proyecto:
-
-```bash
-pip install -r requirements.txt
-```
-
-Antes de empezar a trabajar cada día, trae los últimos cambios del equipo:
-
-```bash
-git pull origin main
-```
-
-Y al terminar tus cambios, súbelos con:
-
-```bash
-git add .
-git commit -m "Describe brevemente tu cambio"
-git push origin main
-```
-
-## Estructura del proyecto
+## Estructura
 
 ```text
 ├── data/
-│   ├── raw/                         # Dataset original y condiciones de uso
-│   └── processed/                   # Dataset limpio y preparado
+│   ├── raw/          # CSV originales y README.txt de GroupLens
+│   └── processed/    # CSV limpios y corpus por película
 ├── code/
-│   ├── 01_carga_inspeccion.ipynb    # Carga de movies.csv, ratings.csv y tags.csv; inspección inicial
-│   ├── 02_eda_visualizacion.ipynb   # Entendimiento de los datos: distribución de géneros, valoraciones, cobertura de etiquetas 
-│   ├── 03_preprocesamiento.ipynb    # Preparación de los datos: limpieza y normalización de etiquetas
-│   └── 04_modelizacion_clasificacion.ipynb
-├── models/
-│   └── clasificador_generos.joblib
+│   ├── src/          # Módulos reutilizables (config, data, evaluation, classification, recommenders)
+│   ├── 01_*.ipynb ... 05_*.ipynb
+│   ├── app.py        # Demo con Streamlit (opcional)
+│   └── generar_informe.py
 ├── reports/
-│   ├── figuras/
-│   └── tablas/
-├── requirements.txt                 # Dependencias utilizadas
-├── .gitignore                       # Exclusiones de Git
-└── README.md                        # Documentación del trabajo final
+│   ├── figuras/      # Figuras del informe
+│   └── tablas/       # Tablas de resultados
+├── models/           # Artefactos serializados (joblib)
+├── requirements.txt
+└── README.md
 ```
 
-La estructura conserva las carpetas obligatorias `data`, `code`, `reports` y `models`. El nombre del repositorio se mantiene según el enunciado del curso.
+## Cómo ejecutar
 
-## Licencia y referencias
+```bash
+pip install -r requirements.txt
+# Ejecutar los notebooks en orden desde code/:
+jupyter notebook
+# Generar el informe:
+cd code && python generar_informe.py
+# Demo opcional:
+pip install streamlit && streamlit run code/app.py
+```
 
-El código fuente de este proyecto se publica bajo licencia MIT. Los datos MovieLens se usan según las condiciones de uso y atribución indicadas por GroupLens en su documentación original.
+## Entregable final
+
+Carpeta `TF_CONTRERAS_MEDINA_FLORES/` y su archivo comprimido
+`TF_CONTRERAS_MEDINA_FLORES.zip`, con subcarpetas `Código fuente` y `Dataset`,
+y el informe `TF_Informe_CONTRERAS_MEDINA_FLORES.docx`.
+
+## Conclusiones principales
+
+- La clasificación multietiqueta de géneros a partir de etiquetas es viable pero
+  limitada por la brevedad del texto (mediana de 2 tokens por película).
+- El filtrado colaborativo item-item es el mejor recomendador; el contenido
+  textual aporta explicabilidad y una mejora modesta sobre la popularidad, pero
+  no supera al CF cuando existe historial.
+- El corpus textual cubre solo el 15,0 % del catálogo, lo que limita el alcance
+  del recomendador basado en contenido.
+
+## Licencia
+
+El código se distribuye bajo la licencia acordada por el equipo. MovieLens
+conserva las condiciones de uso indicadas por GroupLens.
+
+## Referencias
 
 - UPC. *CC219-TP-TF-Enunciado-2026-02.docx*, ciclo 2026-02.
-- GroupLens. [MovieLens Latest Small: descripción y condiciones de uso](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html).
-- Harper, F. M., y Konstan, J. A. (2015). *The MovieLens Datasets: History and Context*. ACM Transactions on Interactive Intelligent Systems, 5(4), artículo 19. https://doi.org/10.1145/2827872
+- GroupLens. MovieLens Latest Small: descripción y condiciones de uso.
+- Harper, F. M., y Konstan, J. A. (2015). *The MovieLens Datasets: History and Context*. ACM TiiS, 5(4), 19.
